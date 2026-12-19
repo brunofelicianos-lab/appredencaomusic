@@ -682,12 +682,19 @@
     gap:6px;
     flex-wrap:wrap;
   }
+  .fs-transpose-group{
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
   .fs-sep{
     width:1px;
     height:20px;
     background:var(--border);
     margin:0 4px;
   }
+  .fs-fala .fs-transpose-group,
+  .fs-fala .fs-sep{ display:none; }
   .fs-btn{
     border:1px solid var(--border);
     background:var(--panel2);
@@ -823,6 +830,23 @@
     padding:26px 20px 34px;
     border-top:1px solid var(--border-soft);
   }
+  .fala-text{
+    white-space:pre-wrap;
+    font-size:.92rem;
+    line-height:1.7;
+    color:var(--text);
+    background:var(--panel2);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:16px;
+  }
+  .fs-fala-text{
+    max-width:900px;
+    margin:0 auto;
+    font-size:var(--fs-cifra-fs, 1.15rem);
+    line-height:1.9;
+    white-space:pre-wrap;
+  }
 </style>
 <!-- Banco de dados na nuvem (Firebase/Firestore) — deixa as cifras editadas no app salvas
      pra todo mundo, não só no aparelho de quem editou. Se o carregamento falhar (sem
@@ -905,8 +929,10 @@
       <div class="fs-nav-hint" id="fsNavHint"></div>
     </div>
     <div class="fs-controls">
-      <button class="fs-btn" id="fsTrDec" title="Descer meio tom">–</button>
-      <button class="fs-btn" id="fsTrInc" title="Subir meio tom">+</button>
+      <span class="fs-transpose-group">
+        <button class="fs-btn" id="fsTrDec" title="Descer meio tom">–</button>
+        <button class="fs-btn" id="fsTrInc" title="Subir meio tom">+</button>
+      </span>
       <span class="fs-sep"></span>
       <button class="fs-btn" id="fsFontDec" title="Diminuir fonte">A−</button>
       <button class="fs-btn" id="fsFontInc" title="Aumentar fonte">A+</button>
@@ -916,8 +942,8 @@
   <div class="fs-body">
     <div class="cifra" id="fsCifra"></div>
   </div>
-  <button class="fs-arrow fs-arrow-prev" id="fsPrev" title="Música anterior da semana">‹</button>
-  <button class="fs-arrow fs-arrow-next" id="fsNext" title="Próxima música da semana">›</button>
+  <button class="fs-arrow fs-arrow-prev" id="fsPrev" title="Anterior">‹</button>
+  <button class="fs-arrow fs-arrow-next" id="fsNext" title="Próxima">›</button>
 </div>
 
 <div class="chord-edit-backdrop" id="chordEditBackdrop"></div>
@@ -9527,10 +9553,10 @@ const ULTIMA_VEZ_TOCADA = {
   "Efésios 1": "13/09/2026",
   "Coração Igual ao Teu": "04/06/2026",
   "Alto Preço": "04/06/2026",
-  "Bondade de Deus": "28/05/2026",
+  "Bondade de Deus": "13/12/2026",
   "Maravilhosa Graça": "28/05/2026",
   "Reinas": "28/05/2026",
-  "Maranatha": "28/05/2026",
+  "Maranatha": "13/12/2026",
   "Digno": "21/05/2026",
   "Ao Pé da Cruz": "15/11/2026",
   "Encarnação": "21/05/2026",
@@ -9544,7 +9570,7 @@ const ULTIMA_VEZ_TOCADA = {
   "Salmos 103": "04/05/2026",
   "Nunca Foi Sobre Nós": "23/04/2026",
   "Que Amor É Esse": "23/04/2026",
-  "Redenção": "18/10/2026",
+  "Redenção": "13/12/2026",
   "Canção de Simeão": "23/08/2026",
   "O Cordeiro": "23/08/2026",
   "Há Um Lugar": "23/08/2026",
@@ -9607,7 +9633,8 @@ const ULTIMA_VEZ_TOCADA = {
   "Que Ele Cresça": "20/09/2026",
   "Ousado Amor": "20/09/2026",
   "Único": "20/09/2026",
-  "A Rua e o Mundo": "22/11/2026"
+  "A Rua e o Mundo": "22/11/2026",
+  "Liberta-me de Mim": "13/12/2026"
 };
 
 // Repertório da semana: culto, quem está escalado, e as músicas (com quem canta + link do YouTube).
@@ -9854,14 +9881,79 @@ const PROXIMOS_LANCAMENTOS = [
 ];
 
 // Repertório da Cantata de Natal — lista curada manualmente, separada do repertório de
-// sempre (aba "Cantata de Natal", pedido do Bruno em 03/12/2026). Mesmo formato de
-// PROXIMOS_LANCAMENTOS: { titulo, voz (opcional), youtube (opcional), nota (opcional) }.
+// sempre (aba "Cantata de Natal"). Cada item tem um "id" estável (usado pra guardar a
+// ordem escolhida e pra navegação na tela cheia) e um "tipo": "musica" (padrão, com
+// cifra/voz/youtube/nota, igual antes) ou "fala" (um texto falado entre as músicas, com
+// "texto" no lugar de cifra — sem acordes, só o texto corrido pra quem vai falar no culto).
+// Ordem e textos conforme o roteiro que o Bruno mandou em 19/12/2026 (documento "Culto de
+// Natal — Roteiro de falas"), seguindo o caminho do evangelho: Criação → Queda →
+// Encarnação → Cruz → Resposta.
 const CANTATA_NATAL = [
-  { titulo: "Constelações", voz: "RAFA/GUI", youtube: "https://www.youtube.com/watch?v=Gg8tIVRxIQI", nota: "Marco Telles, part. Guilherme Andrade" },
-  { titulo: "Ó Noite Santa", voz: "NIKA/MILA", youtube: "https://www.youtube.com/watch?v=scDwoBlsm2c", nota: "Julia Vitória, part. Sarah Beatriz — O Holy Night" },
-  { titulo: "Dádiva", voz: "GUI/RAFA/AUGUSTO/OTAVIO", youtube: "https://www.youtube.com/watch?v=uFqaAfldUtQ", nota: "Projeto Sola" },
-  { titulo: "Maria, Tu Sabias?", voz: "MANU", youtube: "https://www.youtube.com/watch?v=f4uPY_Ff9mo", nota: "Florianópolis House Of Prayer (fhop music)" },
-  { titulo: "Puro e Simples", voz: "NIKA", youtube: "https://www.youtube.com/watch?v=VhYi8R3ewWA", nota: "Purples" }
+  { id: "abertura", tipo: "fala", titulo: "Abertura", texto:
+`Boa noite, igreja. Que alegria estar com vocês nesta noite de Natal.
+
+Antes de falar de Belém, eu quero voltar um pouco mais. Antes da manjedoura, antes de Maria e José, antes de existir o tempo, Deus já existia. Ele nunca começou. Não precisava de nada nem de ninguém. Pai, Filho e Espírito Santo viviam em perfeita comunhão e alegria.
+
+E esse Deus decidiu criar. Com a sua palavra, Ele acendeu as estrelas. O profeta Isaías diz: "Levantai ao alto os olhos e vede. Quem criou estas coisas? Aquele que faz sair o seu exército de estrelas, todas bem contadas, as quais ele chama pelo nome" (Isaías 40.26). São bilhões de estrelas, e Ele sabe o nome de cada uma.
+
+Davi olhou para esse mesmo céu e fez uma pergunta: "Quando contemplo os teus céus, obra dos teus dedos, e a lua e as estrelas que estabeleceste, que é o homem, que dele te lembres?" (Salmo 8.3-4).
+
+Diante de um Deus tão grande, quem somos nós? Guarde essa pergunta com você nesta noite. A resposta dela é o Natal.` },
+  { id: "constelacoes", tipo: "musica", titulo: "Constelações", voz: "RAFA/GUI", youtube: "https://www.youtube.com/watch?v=Gg8tIVRxIQI", nota: "Marco Telles, part. Guilherme Andrade — Deus, o Criador" },
+  { id: "fala-2", tipo: "fala", titulo: "Fala 2", texto:
+`O Deus que fez as estrelas também fez o homem. Fez a gente para viver perto dEle, para conhecer e amar o nosso Criador.
+
+Mas a gente se afastou. Escolhemos o nosso próprio caminho. E a Bíblia é honesta sobre isso: "todos pecaram e carecem da glória de Deus" (Romanos 3.23). Todos. Eu, você, cada pessoa nesta igreja.
+
+Por séculos, o mundo ficou no escuro. Um povo esperando, olhando para o céu, segurando uma promessa que Deus tinha feito: um dia viria alguém para salvar.
+
+E numa noite, em Belém, essa espera acabou. Aquela foi a noite mais santa da história.` },
+  { id: "noite-santa", tipo: "musica", titulo: "Ó Noite Santa", voz: "NIKA/MILA", youtube: "https://www.youtube.com/watch?v=scDwoBlsm2c", nota: "Julia Vitória, part. Sarah Beatriz — O Holy Night — um mundo perdido esperando" },
+  { id: "fala-3", tipo: "fala", titulo: "Fala 3", texto:
+`Naquela manjedoura estava um bebê de verdade. Ele chorou, sentiu frio, precisou do colo da mãe.
+
+Mas aquele bebê era também o próprio Deus. O apóstolo João escreveu: "E o Verbo se fez carne e habitou entre nós" (João 1.14). As mãos pequenas que Maria segurava eram as mãos que tinham feito as estrelas.
+
+Fico imaginando Maria olhando para aquele rosto. Será que ela entendia tudo? Será que sabia quem estava nos braços dela?` },
+  { id: "maria-tu-sabias", tipo: "musica", titulo: "Maria, Tu Sabias?", voz: "MANU", youtube: "https://www.youtube.com/watch?v=f4uPY_Ff9mo", nota: "Florianópolis House Of Prayer (fhop music) — o bebê é Deus" },
+  { id: "fala-4", tipo: "fala", titulo: "Fala 4", texto:
+`Jesus não veio só para nascer. Ele veio para morrer.
+
+A manjedoura apontava para a cruz. Aquele menino cresceu, viveu uma vida sem pecado nenhum, e então foi pregado num madeiro no nosso lugar. Toda a culpa que era nossa caiu sobre Ele.
+
+Paulo explica assim: "Aquele que não conheceu pecado, ele o fez pecado por nós; para que, nele, fôssemos feitos justiça de Deus" (2 Coríntios 5.21).
+
+Isso é graça. A gente não paga, não merece, não conquista. Cristo fez tudo. É puro e é simples assim.` },
+  { id: "puro-e-simples", tipo: "musica", titulo: "Puro e Simples", voz: "NIKA", youtube: "https://www.youtube.com/watch?v=VhYi8R3ewWA", nota: "Purples — a cruz" },
+  { id: "fala-5", tipo: "fala", titulo: "Fala 5", texto:
+`No Natal a gente troca presentes. Mas o maior presente que já foi dado não estava embaixo de uma árvore.
+
+"Porque Deus amou ao mundo de tal maneira que deu o seu Filho unigênito, para que todo o que nele crê não pereça, mas tenha a vida eterna" (João 3.16).
+
+Deus deu. E um presente só tem uma coisa a fazer com ele: receber. Você não paga por um presente. Você estende a mão e aceita.
+
+Talvez você esteja aqui hoje e nunca tenha recebido esse presente. Ele está sendo oferecido a você agora, nesta noite. Enquanto a gente canta, abra o coração para Jesus.` },
+  { id: "dadiva", tipo: "musica", titulo: "Dádiva", voz: "GUI/RAFA/AUGUSTO/OTAVIO", youtube: "https://www.youtube.com/watch?v=uFqaAfldUtQ", nota: "Projeto Sola — o presente recebido" },
+  { id: "encerramento", tipo: "fala", titulo: "Encerramento", texto:
+`Lembra da pergunta de Davi? Diante de um céu tão grande, quem somos nós?
+
+Nesta noite, Belém responde.
+
+O Deus que chama as estrelas pelo nome também sabe o seu nome. O Deus que segura o universo coube numa manjedoura. As mãos que acenderam o céu foram pregadas numa cruz. E a pedra do túmulo não conseguiu segurar a vida.
+
+Talvez você tenha chegado aqui cansado, com o coração apertado, com perguntas que ninguém respondeu. Talvez tenha vindo só pela música. Seja bem-vindo. Foi justamente para gente assim que Jesus veio. Ele disse: "Vinde a mim, todos os que estais cansados e sobrecarregados, e eu vos aliviarei" (Mateus 11.28).
+
+Você não precisa trazer nada nas mãos. O presente já foi dado. Só falta abrir.
+
+Se Deus falou com você nesta noite, não deixe essa luz se apagar. Depois do culto, procure um dos pastores ou alguém aqui da frente. A gente quer caminhar com você.
+
+Vamos orar. (Oração final)
+
+E quando você voltar para casa hoje, olhe para o céu. Cada estrela vai lembrar que o Criador não ficou longe. Ele veio. Ele está conosco. O nome dEle é Emanuel.
+
+Que a paz dEle esteja na sua mesa, na sua casa e no seu coração.
+
+Feliz Natal, igreja! Feliz Natal a todos!` },
 ];
 
 // Link do YouTube "fica anexado" em cada música (pedido do Bruno, 04/11/2026): depois que um
@@ -10062,6 +10154,104 @@ function applySemanaOrder(){
   SEMANA.musicas = ordered.concat(remaining);
 }
 
+// ---------- ORDEM DA CANTATA DE NATAL (setas ▲▼) ----------
+// Mesmo padrão de sincronização da ordem da Semana acima (localStorage + Firestore), mas
+// aqui a ordem é guardada por "id" (não por título — como agora tem músicas E textos
+// falados misturados, e um texto falado não tem um "título de música" único) e não é
+// presa a uma data: a Cantata de Natal não é de um culto só, então a ordem escolhida vale
+// até alguém mudar de novo (não expira toda semana como a do Repertório da Semana).
+const CANTATA_ORDER_LOCAL_KEY = 'redencaoMusicCantataOrder';
+const CANTATA_ORDER_COLLECTION = 'cantataConfig';
+const CANTATA_ORDER_DOC = 'ordem';
+let cantataOrderOverride = null; // array de ids, na ordem escolhida
+
+function saveCantataOrderLocal(payload){
+  try{
+    localStorage.setItem(CANTATA_ORDER_LOCAL_KEY, JSON.stringify(payload));
+  }catch(e){ /* localStorage indisponível — a reordenação fica só nesta sessão */ }
+}
+function loadCantataOrderLocal(){
+  try{
+    const raw = localStorage.getItem(CANTATA_ORDER_LOCAL_KEY);
+    if(!raw) return;
+    const saved = JSON.parse(raw);
+    if(saved && Array.isArray(saved.order)) cantataOrderOverride = saved.order;
+  }catch(e){ /* segue com a ordem padrão do CANTATA_NATAL */ }
+}
+
+// Salva a nova ordem na nuvem (pra aparecer pra todo mundo) e também localmente (cache/plano B).
+function saveCantataOrder(order){
+  const payload = { order };
+  saveCantataOrderLocal(payload);
+  if(!db) return;
+  try{
+    db.collection(CANTATA_ORDER_COLLECTION).doc(CANTATA_ORDER_DOC).set(payload).catch(()=>{
+      /* sem internet ou Firestore indisponível — a reordenação já ficou salva localmente */
+    });
+  }catch(e){ /* ignora — já ficou salva localmente */ }
+}
+
+// Busca a ordem salva na nuvem (com tempo limite curto, pra não travar o carregamento do app).
+function loadCantataOrderCloud(){
+  if(!db) return Promise.resolve();
+  const timeout = new Promise(resolve => setTimeout(resolve, 3500));
+  const fetchCloud = db.collection(CANTATA_ORDER_COLLECTION).doc(CANTATA_ORDER_DOC).get().then(doc=>{
+    if(!doc.exists) return;
+    const saved = doc.data();
+    if(saved && Array.isArray(saved.order)){
+      cantataOrderOverride = saved.order;
+      saveCantataOrderLocal(saved); // mantém o cache local atualizado
+    }
+  }).catch(()=>{ /* sem internet ou Firestore indisponível — segue com o que já tem */ });
+  return Promise.race([fetchCloud, timeout]);
+}
+
+// Escuta mudanças futuras na nuvem (ex: alguém reordenou pelo celular enquanto esse app já
+// estava aberto noutro aparelho) e redesenha a Cantata de Natal na hora com a nova ordem.
+function watchCantataOrderCloud(){
+  if(!db) return;
+  try{
+    db.collection(CANTATA_ORDER_COLLECTION).doc(CANTATA_ORDER_DOC).onSnapshot(doc=>{
+      if(!doc.exists) return;
+      const saved = doc.data();
+      if(saved && Array.isArray(saved.order)){
+        cantataOrderOverride = saved.order;
+        saveCantataOrderLocal(saved);
+        renderCantata();
+      }
+    });
+  }catch(e){ /* sem suporte a listener em tempo real nesse contexto — sem problema */ }
+}
+
+// Retorna CANTATA_NATAL reordenado conforme cantataOrderOverride (sem mutar o array
+// original) — itens não presentes no override (ex: um novo texto/música cadastrado depois
+// de alguém já ter reordenado) ficam no fim, na ordem original — nunca somem da lista.
+function getOrderedCantata(){
+  if(!cantataOrderOverride) return CANTATA_NATAL.slice();
+  const remaining = CANTATA_NATAL.slice();
+  const ordered = [];
+  cantataOrderOverride.forEach(id=>{
+    const idx = remaining.findIndex(m=>m && m.id===id);
+    if(idx>-1){ ordered.push(remaining[idx]); remaining.splice(idx,1); }
+  });
+  return ordered.concat(remaining);
+}
+
+// Troca a posição do item do índice "index" com a vizinha (index+delta) na sequência da
+// Cantata, salva a nova ordem (localStorage + nuvem) e redesenha.
+function moveCantataItem(index, delta){
+  const arr = getOrderedCantata();
+  const newIndex = index + delta;
+  if(newIndex<0 || newIndex>=arr.length) return;
+  const tmp = arr[index];
+  arr[index] = arr[newIndex];
+  arr[newIndex] = tmp;
+  const order = arr.map(m=>m.id);
+  cantataOrderOverride = order;
+  saveCantataOrder(order);
+  renderCantata();
+}
+
 // ---------- BUILD ----------
 const listEl = document.getElementById('list');
 const countEl = document.getElementById('count');
@@ -10074,11 +10264,14 @@ const listCantataEl = document.getElementById('list-cantata');
 const countCantataEl = document.getElementById('count-cantata');
 const tabsEl = document.getElementById('tabs');
 // Registro de "abrir esta música em tela cheia" por música (chave = título em maiúsculas),
-// usado pelas setas de navegação da tela cheia pra pular pra próxima/anterior da semana.
+// usado pelas setas de navegação da tela cheia pra pular pra próxima/anterior da sequência.
 const songCardRegistry = {};
 // Registro só dos cards do Repertório da Semana — as setas preferem esses, pra manter
 // o estado de transposição de cada card da semana ao navegar entre eles.
 const semanaCardRegistry = {};
+// Registro só dos cards/falas da Cantata de Natal — mesma ideia, pra navegar entre
+// músicas E textos falados sem perder o estado de cada um.
+const cantataCardRegistry = {};
 const views = {
   musicas: document.getElementById('view-musicas'),
   semana: document.getElementById('view-semana'),
@@ -10168,12 +10361,19 @@ const fsCloseBtn = document.getElementById('fsClose');
 const fsPrevBtn = document.getElementById('fsPrev');
 const fsNextBtn = document.getElementById('fsNext');
 const fsNavHintEl = document.getElementById('fsNavHint');
+const fsBodyEl = document.querySelector('.fs-body');
 
 let fsOpenKey = null;
 let fsHandlers = null;
 let fsFontStep = 4; // começa maior que o padrão, já que é feito pra ler de longe
-let fsSemanaIndex = null;
-let fsSemanaKeys = [];
+// Navegação genérica da tela cheia (substitui a antiga, só-da-Semana, fsSemanaIndex/
+// fsSemanaKeys): serve tanto pro Repertório da Semana quanto pra Cantata de Natal (músicas
+// E textos falados intercalados), passando os "navKeys" certos em cada chamada de
+// openFullscreen/openFalaFullscreen — ver setFsNav/goFsNav logo abaixo.
+let fsNavIndex = null;
+let fsNavKeys = [];
+let fsNavRegistry = null;
+let fsNavLabelText = '';
 
 function applyFsFont(){
   const fs = FONT_BASE + fsFontStep * FONT_STEP;
@@ -10182,41 +10382,65 @@ function applyFsFont(){
 }
 applyFsFont();
 
-// Se a música aberta faz parte do repertório da semana, habilita as setas
-// pra navegar pras outras músicas da semana sem sair da tela cheia.
-function updateFsNav(key){
-  fsSemanaKeys = (SEMANA && Array.isArray(SEMANA.musicas))
-    ? SEMANA.musicas.filter(m=>m && m.titulo).map(m=>m.titulo.toUpperCase())
-    : [];
-  const idx = fsSemanaKeys.indexOf(key);
-  fsSemanaIndex = idx>=0 ? idx : null;
-  const show = fsSemanaIndex !== null && fsSemanaKeys.length>1;
+// Configura a navegação ◀▶ da tela cheia pra uma sequência de itens (navKeys = lista de
+// chaves, na ordem exibida; navRegistry = de onde pegar o "abrir este item" de cada chave,
+// com fallback pros registros globais caso o item não esteja nesse registry específico).
+function setFsNav(navId, navKeys, navRegistry, navLabel){
+  fsNavKeys = Array.isArray(navKeys) ? navKeys : [];
+  fsNavRegistry = navRegistry || null;
+  fsNavLabelText = navLabel || '';
+  const idx = navId ? fsNavKeys.indexOf(navId) : -1;
+  fsNavIndex = idx>=0 ? idx : null;
+  const show = fsNavIndex !== null && fsNavKeys.length>1;
   fsPrevBtn.classList.toggle('visible', show);
   fsNextBtn.classList.toggle('visible', show);
-  fsPrevBtn.disabled = !show || fsSemanaIndex<=0;
-  fsNextBtn.disabled = !show || fsSemanaIndex>=fsSemanaKeys.length-1;
-  fsNavHintEl.textContent = show ? `Música ${fsSemanaIndex+1} de ${fsSemanaKeys.length} da semana` : '';
+  fsPrevBtn.disabled = !show || fsNavIndex<=0;
+  fsNextBtn.disabled = !show || fsNavIndex>=fsNavKeys.length-1;
+  fsNavHintEl.textContent = show
+    ? `Item ${fsNavIndex+1} de ${fsNavKeys.length}${fsNavLabelText ? ' ' + fsNavLabelText : ''}`
+    : '';
 }
 
-function goFsSemana(delta){
-  if(fsSemanaIndex===null) return;
-  const newIndex = fsSemanaIndex + delta;
-  if(newIndex<0 || newIndex>=fsSemanaKeys.length) return;
-  const newKey = fsSemanaKeys[newIndex];
-  const opener = semanaCardRegistry[newKey] || songCardRegistry[newKey];
+function goFsNav(delta){
+  if(fsNavIndex===null) return;
+  const newIndex = fsNavIndex + delta;
+  if(newIndex<0 || newIndex>=fsNavKeys.length) return;
+  const newKey = fsNavKeys[newIndex];
+  const opener = (fsNavRegistry && fsNavRegistry[newKey])
+    || semanaCardRegistry[newKey]
+    || cantataCardRegistry[newKey]
+    || songCardRegistry[newKey];
   if(opener) opener();
 }
 
-function openFullscreen({ key, title, tomText, cifraHtml, onDec, onInc }){
+function openFullscreen({ key, title, tomText, cifraHtml, onDec, onInc, navId, navKeys, navRegistry, navLabel }){
   fsOpenKey = key;
   fsHandlers = { onDec, onInc };
+  fsOverlay.classList.remove('fs-fala');
   fsTitleEl.textContent = title;
   fsSubEl.textContent = tomText;
   fsOverlay.classList.add('active');
   document.body.style.overflow = 'hidden';
   fsCifraEl.innerHTML = cifraHtml;
   fitChordLines(fsCifraEl);
-  updateFsNav(key);
+  setFsNav(navId || key, navKeys, navRegistry, navLabel);
+  if(document.documentElement.requestFullscreen){
+    document.documentElement.requestFullscreen().catch(()=>{ /* segue no modo tela-cheia via CSS mesmo se o navegador bloquear */ });
+  }
+}
+
+// Abre um texto falado (sem cifra/transposição) em tela cheia — mesma navegação ◀▶/swipe
+// da Cantata, mas sem os controles de transpor tom (escondidos via CSS .fs-fala).
+function openFalaFullscreen({ navId, title, texto, navKeys, navRegistry, navLabel }){
+  fsOpenKey = null;
+  fsHandlers = null;
+  fsOverlay.classList.add('fs-fala');
+  fsTitleEl.textContent = title;
+  fsSubEl.textContent = '';
+  fsOverlay.classList.add('active');
+  document.body.style.overflow = 'hidden';
+  fsCifraEl.innerHTML = `<div class="fala-text fs-fala-text">${escapeHtml(texto||'')}</div>`;
+  setFsNav(navId, navKeys, navRegistry, navLabel);
   if(document.documentElement.requestFullscreen){
     document.documentElement.requestFullscreen().catch(()=>{ /* segue no modo tela-cheia via CSS mesmo se o navegador bloquear */ });
   }
@@ -10231,8 +10455,11 @@ function syncFullscreen(cifraHtml, tomText){
 function closeFullscreen(){
   fsOpenKey = null;
   fsHandlers = null;
-  fsSemanaIndex = null;
+  fsNavIndex = null;
+  fsNavKeys = [];
+  fsNavRegistry = null;
   fsOverlay.classList.remove('active');
+  fsOverlay.classList.remove('fs-fala');
   document.body.style.overflow = '';
   if(document.fullscreenElement && document.exitFullscreen){
     document.exitFullscreen().catch(()=>{});
@@ -10244,13 +10471,13 @@ fsTrDecBtn.addEventListener('click', ()=> fsHandlers && fsHandlers.onDec());
 fsTrIncBtn.addEventListener('click', ()=> fsHandlers && fsHandlers.onInc());
 fsFontDecBtn.addEventListener('click', ()=>{ fsFontStep = Math.max(FONT_MIN_STEP, fsFontStep-1); applyFsFont(); });
 fsFontIncBtn.addEventListener('click', ()=>{ fsFontStep = Math.min(FONT_MAX_STEP+4, fsFontStep+1); applyFsFont(); });
-fsPrevBtn.addEventListener('click', ()=> goFsSemana(-1));
-fsNextBtn.addEventListener('click', ()=> goFsSemana(1));
+fsPrevBtn.addEventListener('click', ()=> goFsNav(-1));
+fsNextBtn.addEventListener('click', ()=> goFsNav(1));
 document.addEventListener('keydown', (e)=>{
   if(!fsOverlay.classList.contains('active')) return;
   if(e.key==='Escape') closeFullscreen();
-  else if(e.key==='ArrowLeft') goFsSemana(-1);
-  else if(e.key==='ArrowRight') goFsSemana(1);
+  else if(e.key==='ArrowLeft') goFsNav(-1);
+  else if(e.key==='ArrowRight') goFsNav(1);
 });
 document.addEventListener('fullscreenchange', ()=>{
   if(!document.fullscreenElement && fsOverlay.classList.contains('active')){
@@ -10258,6 +10485,26 @@ document.addEventListener('fullscreenchange', ()=>{
     closeFullscreen();
   }
 });
+
+// Arrastar pro lado (swipe) na tela cheia — mesma navegação das setas ◀▶, só que por gesto
+// de toque, útil no celular. Só conta um arrasto bem horizontal (não um scroll vertical).
+let fsTouchStartX = null, fsTouchStartY = null;
+if(fsBodyEl){
+  fsBodyEl.addEventListener('touchstart', (e)=>{
+    if(e.touches.length!==1) return;
+    fsTouchStartX = e.touches[0].clientX;
+    fsTouchStartY = e.touches[0].clientY;
+  }, { passive:true });
+  fsBodyEl.addEventListener('touchend', (e)=>{
+    if(fsTouchStartX===null) return;
+    const touch = e.changedTouches[0];
+    const dx = touch.clientX - fsTouchStartX;
+    const dy = touch.clientY - fsTouchStartY;
+    fsTouchStartX = null; fsTouchStartY = null;
+    if(Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if(dx < 0) goFsNav(1); else goFsNav(-1);
+  }, { passive:true });
+}
 
 function normalize(str){
   return (str||"").toString().normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
@@ -10665,9 +10912,12 @@ voices.forEach(v=>{
 });
 
 // Constrói um card de música reutilizável (usado na lista geral, no repertório da semana e em próximas músicas)
-// `reorder` (opcional, só usado no Repertório da Semana): { disableUp, disableDown, onUp, onDown } —
-// desenha setas ▲▼ pra mudar a posição da música na sequência do culto.
-function createSongCard({ num, title, voz, youtube, openByDefault, nota, registry, reorder } = {}){
+// `reorder` (opcional, só usado no Repertório da Semana e na Cantata de Natal): { disableUp, disableDown, onUp, onDown } —
+// desenha setas ▲▼ pra mudar a posição da música na sequência.
+// `navId`/`navKeys` (opcional): habilita a navegação ◀▶ da tela cheia pra uma sequência
+// específica (ex: a Cantata de Natal, com músicas e textos falados intercalados) — se
+// omitido, cai no comportamento padrão de antes (navId = o próprio título da música).
+function createSongCard({ num, title, voz, youtube, openByDefault, nota, registry, reorder, navId, navKeys, navLabel } = {}){
   const key = (title||'').toUpperCase();
   const data = CIFRAS[key];
   const vClass = voz ? vozClass(voz) : null;
@@ -10810,10 +11060,14 @@ function createSongCard({ num, title, voz, youtube, openByDefault, nota, registr
         cifraHtml: cifraEl.innerHTML,
         onDec: ()=>{ offset -= 1; renderTranspose(); },
         onInc: ()=>{ offset += 1; renderTranspose(); },
+        navId: navId || songKey,
+        navKeys,
+        navRegistry: registry,
+        navLabel,
       });
     }
     songCardRegistry[songKey] = openThisFs;
-    if(registry) registry[songKey] = openThisFs;
+    if(registry) registry[navId || songKey] = openThisFs;
     fsBtn.addEventListener('click', (e)=>{
       e.stopPropagation();
       openThisFs();
@@ -10825,6 +11079,71 @@ function createSongCard({ num, title, voz, youtube, openByDefault, nota, registr
       <div class="placeholder">Cifra e tom ainda não foram cadastrados para "${title}". Assim que forem definidos, entram aqui automaticamente.</div>
     `;
   }
+
+  card.appendChild(head);
+  card.appendChild(body);
+  return card;
+}
+
+// Constrói um card de texto falado (fala), pra intercalar com os cards de música na
+// Cantata de Natal — mesmo visual/comportamento de abrir-fechar e setas ▲▼ de um
+// createSongCard, mas sem tom/transposição/edição de acorde: só o texto puro.
+function createFalaCard({ id, title, texto, registry, reorder, navKeys, navLabel } = {}){
+  const card = document.createElement('div');
+  card.className = 'card';
+
+  const head = document.createElement('div');
+  head.className = 'card-head';
+  head.innerHTML = `
+    ${reorder ? `<span class="reorder-ctrl">
+      <button class="reorder-btn reorder-up" title="Mover pra cima na sequência" ${reorder.disableUp ? 'disabled' : ''}>▲</button>
+      <button class="reorder-btn reorder-down" title="Mover pra baixo na sequência" ${reorder.disableDown ? 'disabled' : ''}>▼</button>
+    </span>` : ''}
+    <span class="title">🗣️ ${title}</span>
+    <span class="chevron">›</span>
+  `;
+  head.addEventListener('click', ()=>{
+    card.classList.toggle('open');
+  });
+  if(reorder){
+    const upBtn = head.querySelector('.reorder-up');
+    const downBtn = head.querySelector('.reorder-down');
+    upBtn.addEventListener('click', (e)=>{ e.stopPropagation(); if(!upBtn.disabled) reorder.onUp(); });
+    downBtn.addEventListener('click', (e)=>{ e.stopPropagation(); if(!downBtn.disabled) reorder.onDown(); });
+  }
+
+  const body = document.createElement('div');
+  body.className = 'card-body';
+  const bodyInner = document.createElement('div');
+  bodyInner.className = 'card-body-inner';
+  const bodyPad = document.createElement('div');
+  bodyPad.className = 'body-pad';
+  bodyInner.appendChild(bodyPad);
+  body.appendChild(bodyInner);
+
+  bodyPad.innerHTML = `
+    <div class="transpose">
+      <span>Texto falado</span>
+      <button class="tr-fs" title="Ver em tela cheia">⛶ Tela cheia</button>
+    </div>
+    <div class="fala-text">${escapeHtml(texto||'')}</div>
+  `;
+  const fsBtn = bodyPad.querySelector('.tr-fs');
+  function openThisFs(){
+    openFalaFullscreen({
+      navId: id,
+      title,
+      texto,
+      navKeys,
+      navRegistry: registry,
+      navLabel,
+    });
+  }
+  if(registry) registry[id] = openThisFs;
+  fsBtn.addEventListener('click', (e)=>{
+    e.stopPropagation();
+    openThisFs();
+  });
 
   card.appendChild(head);
   card.appendChild(body);
@@ -10851,6 +11170,8 @@ function renderSemana(){
   `;
   const listWrap = el.querySelector('.semana-list');
   const total = SEMANA.musicas.length;
+  const navKeys = SEMANA.musicas.filter(m=>m && m.titulo).map(m=>m.titulo.toUpperCase());
+  Object.keys(semanaCardRegistry).forEach(k=>delete semanaCardRegistry[k]);
   SEMANA.musicas.forEach((m, i)=>{
     if(!m || !m.titulo){
       const ph = document.createElement('div');
@@ -10865,7 +11186,7 @@ function renderSemana(){
       onUp: ()=> moveSemanaSong(i, -1),
       onDown: ()=> moveSemanaSong(i, 1),
     };
-    listWrap.appendChild(createSongCard({ title: m.titulo, voz: m.voz, youtube: youtubeFor(m.titulo, m.youtube), registry: semanaCardRegistry, reorder }));
+    listWrap.appendChild(createSongCard({ title: m.titulo, voz: m.voz, youtube: youtubeFor(m.titulo, m.youtube), registry: semanaCardRegistry, reorder, navKeys, navLabel: 'da semana' }));
   });
 }
 
@@ -10909,8 +11230,7 @@ function render(){
   }
 }
 
-// Próximas Músicas: repertório inteiro ordenado pelas que ficaram mais tempo sem tocar
-// (nunca tocada = prioridade máxima), pra ajudar a escolher sem repetir à toa.
+// Próximas Músicas: lista curada manualmente de músicas novas que a banda vai aprender/lançar.
 function renderProximas(){
   listProximasEl.innerHTML = "";
   if(!PROXIMOS_LANCAMENTOS.length){
@@ -10924,18 +11244,37 @@ function renderProximas(){
   countProximasEl.textContent = `${PROXIMOS_LANCAMENTOS.length} música(s) nova(s) a caminho`;
 }
 
-// Cantata de Natal: lista curada manualmente (CANTATA_NATAL), mesmo padrão de Próximas Músicas.
+// Cantata de Natal: sequência de músicas E textos falados intercalados (CANTATA_NATAL),
+// na ordem escolhida (getOrderedCantata — ver bloco de ordem logo acima), com setas ▲▼
+// pra reordenar e navegação ◀▶/swipe na tela cheia passeando entre música e fala.
 function renderCantata(){
   listCantataEl.innerHTML = "";
   if(!CANTATA_NATAL.length){
-    countCantataEl.textContent = "Nenhuma música da cantata cadastrada ainda.";
-    listCantataEl.innerHTML = `<div class="empty-state">Quando tiver uma música da Cantata de Natal, me manda o nome (e a cifra, se já tiver) que eu coloco aqui.</div>`;
+    countCantataEl.textContent = "Nenhum item da cantata cadastrado ainda.";
+    listCantataEl.innerHTML = `<div class="empty-state">Quando tiver uma música ou texto falado da Cantata de Natal, me manda que eu coloco aqui.</div>`;
     return;
   }
-  CANTATA_NATAL.forEach(m=>{
-    listCantataEl.appendChild(createSongCard({ title: m.titulo, voz: m.voz, youtube: youtubeFor(m.titulo, m.youtube), nota: m.nota }));
+  const ordered = getOrderedCantata();
+  const total = ordered.length;
+  const navKeys = ordered.map(m=>m.id);
+  Object.keys(cantataCardRegistry).forEach(k=>delete cantataCardRegistry[k]);
+  let qtdMusicas = 0, qtdFalas = 0;
+  ordered.forEach((m, i)=>{
+    const reorder = {
+      disableUp: i===0,
+      disableDown: i===total-1,
+      onUp: ()=> moveCantataItem(i, -1),
+      onDown: ()=> moveCantataItem(i, 1),
+    };
+    if(m.tipo==='fala'){
+      qtdFalas++;
+      listCantataEl.appendChild(createFalaCard({ id: m.id, title: m.titulo, texto: m.texto, registry: cantataCardRegistry, reorder, navKeys, navLabel: 'da Cantata de Natal' }));
+    } else {
+      qtdMusicas++;
+      listCantataEl.appendChild(createSongCard({ title: m.titulo, voz: m.voz, youtube: youtubeFor(m.titulo, m.youtube), nota: m.nota, registry: cantataCardRegistry, reorder, navId: m.id, navKeys, navLabel: 'da Cantata de Natal' }));
+    }
   });
-  countCantataEl.textContent = `${CANTATA_NATAL.length} música(s) na Cantata de Natal`;
+  countCantataEl.textContent = `${qtdMusicas} música(s) e ${qtdFalas} texto(s) falado(s) na Cantata de Natal`;
 }
 
 // Histórico: repertório de cada culto passado (HISTORICO), mais recente primeiro.
@@ -10970,6 +11309,7 @@ function renderHistorico(){
 
 loadSemanaOrderLocal();
 applySemanaOrder();
+loadCantataOrderLocal();
 
 searchEl.addEventListener('input', render);
 switchTab('semana');
@@ -10977,10 +11317,11 @@ renderSemana();
 render();
 
 // Depois do primeiro desenho da tela (rápido, com os dados padrão + cache local do
-// aparelho), busca as edições e a ordem da semana mais recentes salvas na nuvem por qualquer
-// pessoa da banda e re-renderiza assim que chegarem (com internet normal, isso costuma levar
-// só 1-2s — no pior caso, depois de 3.5s o app segue com o que já tinha carregado localmente).
-Promise.all([loadCifraOverridesCloud(), loadSemanaOrderCloud()]).then(()=>{
+// aparelho), busca as edições, a ordem da semana e a ordem da cantata mais recentes salvas
+// na nuvem por qualquer pessoa da banda e re-renderiza assim que chegarem (com internet
+// normal, isso costuma levar só 1-2s — no pior caso, depois de 3.5s o app segue com o que
+// já tinha carregado localmente).
+Promise.all([loadCifraOverridesCloud(), loadSemanaOrderCloud(), loadCantataOrderCloud()]).then(()=>{
   applySemanaOrder();
   renderSemana();
   render();
@@ -10989,6 +11330,7 @@ Promise.all([loadCifraOverridesCloud(), loadSemanaOrderCloud()]).then(()=>{
   setTimeout(fitAllChordLines, 0);
   watchCifraOverridesCloud();
   watchSemanaOrderCloud();
+  watchCantataOrderCloud();
 });
 </script>
 
