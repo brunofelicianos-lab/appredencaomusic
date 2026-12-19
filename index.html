@@ -840,6 +840,11 @@
     border-radius:12px;
     padding:16px;
   }
+  .fala-quem{
+    font-weight:500;
+    opacity:.65;
+    font-size:.92em;
+  }
   .fs-fala-text{
     max-width:900px;
     margin:0 auto;
@@ -9889,7 +9894,7 @@ const PROXIMOS_LANCAMENTOS = [
 // Natal — Roteiro de falas"), seguindo o caminho do evangelho: Criação → Queda →
 // Encarnação → Cruz → Resposta.
 const CANTATA_NATAL = [
-  { id: "abertura", tipo: "fala", titulo: "Abertura", texto:
+  { id: "abertura", tipo: "fala", titulo: "Abertura", quem: "Gui", texto:
 `Boa noite, igreja. Que alegria estar com vocês nesta noite de Natal.
 
 Antes de falar de Belém, eu quero voltar um pouco mais. Antes da manjedoura, antes de Maria e José, antes de existir o tempo, Deus já existia. Ele nunca começou. Não precisava de nada nem de ninguém. Pai, Filho e Espírito Santo viviam em perfeita comunhão e alegria.
@@ -9900,7 +9905,7 @@ Davi olhou para esse mesmo céu e fez uma pergunta: "Quando contemplo os teus c�
 
 Diante de um Deus tão grande, quem somos nós? Guarde essa pergunta com você nesta noite. A resposta dela é o Natal.` },
   { id: "constelacoes", tipo: "musica", titulo: "Constelações", voz: "RAFA/GUI", youtube: "https://www.youtube.com/watch?v=Gg8tIVRxIQI", nota: "Marco Telles, part. Guilherme Andrade — Deus, o Criador" },
-  { id: "fala-2", tipo: "fala", titulo: "Fala 2", texto:
+  { id: "fala-2", tipo: "fala", titulo: "Fala 2", quem: "Mila", texto:
 `O Deus que fez as estrelas também fez o homem. Fez a gente para viver perto dEle, para conhecer e amar o nosso Criador.
 
 Mas a gente se afastou. Escolhemos o nosso próprio caminho. E a Bíblia é honesta sobre isso: "todos pecaram e carecem da glória de Deus" (Romanos 3.23). Todos. Eu, você, cada pessoa nesta igreja.
@@ -9909,14 +9914,14 @@ Por séculos, o mundo ficou no escuro. Um povo esperando, olhando para o céu, s
 
 E numa noite, em Belém, essa espera acabou. Aquela foi a noite mais santa da história.` },
   { id: "noite-santa", tipo: "musica", titulo: "Ó Noite Santa", voz: "NIKA/MILA", youtube: "https://www.youtube.com/watch?v=scDwoBlsm2c", nota: "Julia Vitória, part. Sarah Beatriz — O Holy Night — um mundo perdido esperando" },
-  { id: "fala-3", tipo: "fala", titulo: "Fala 3", texto:
+  { id: "fala-3", tipo: "fala", titulo: "Fala 3", quem: "Manu", texto:
 `Naquela manjedoura estava um bebê de verdade. Ele chorou, sentiu frio, precisou do colo da mãe.
 
 Mas aquele bebê era também o próprio Deus. O apóstolo João escreveu: "E o Verbo se fez carne e habitou entre nós" (João 1.14). As mãos pequenas que Maria segurava eram as mãos que tinham feito as estrelas.
 
 Fico imaginando Maria olhando para aquele rosto. Será que ela entendia tudo? Será que sabia quem estava nos braços dela?` },
   { id: "maria-tu-sabias", tipo: "musica", titulo: "Maria, Tu Sabias?", voz: "MANU", youtube: "https://www.youtube.com/watch?v=f4uPY_Ff9mo", nota: "Florianópolis House Of Prayer (fhop music) — o bebê é Deus" },
-  { id: "fala-4", tipo: "fala", titulo: "Fala 4", texto:
+  { id: "fala-4", tipo: "fala", titulo: "Fala 4", quem: "Nika", texto:
 `Jesus não veio só para nascer. Ele veio para morrer.
 
 A manjedoura apontava para a cruz. Aquele menino cresceu, viveu uma vida sem pecado nenhum, e então foi pregado num madeiro no nosso lugar. Toda a culpa que era nossa caiu sobre Ele.
@@ -9925,7 +9930,7 @@ Paulo explica assim: "Aquele que não conheceu pecado, ele o fez pecado por nós
 
 Isso é graça. A gente não paga, não merece, não conquista. Cristo fez tudo. É puro e é simples assim.` },
   { id: "puro-e-simples", tipo: "musica", titulo: "Puro e Simples", voz: "NIKA", youtube: "https://www.youtube.com/watch?v=VhYi8R3ewWA", nota: "Purples — a cruz" },
-  { id: "fala-5", tipo: "fala", titulo: "Fala 5", texto:
+  { id: "fala-5", tipo: "fala", titulo: "Fala 5", quem: "Rafa", texto:
 `No Natal a gente troca presentes. Mas o maior presente que já foi dado não estava embaixo de uma árvore.
 
 "Porque Deus amou ao mundo de tal maneira que deu o seu Filho unigênito, para que todo o que nele crê não pereça, mas tenha a vida eterna" (João 3.16).
@@ -9934,7 +9939,7 @@ Deus deu. E um presente só tem uma coisa a fazer com ele: receber. Você não p
 
 Talvez você esteja aqui hoje e nunca tenha recebido esse presente. Ele está sendo oferecido a você agora, nesta noite. Enquanto a gente canta, abra o coração para Jesus.` },
   { id: "dadiva", tipo: "musica", titulo: "Dádiva", voz: "GUI/RAFA/AUGUSTO/OTAVIO", youtube: "https://www.youtube.com/watch?v=uFqaAfldUtQ", nota: "Projeto Sola — o presente recebido" },
-  { id: "encerramento", tipo: "fala", titulo: "Encerramento", texto:
+  { id: "encerramento", tipo: "fala", titulo: "Encerramento", quem: "Gui", texto:
 `Lembra da pergunta de Davi? Diante de um céu tão grande, quem somos nós?
 
 Nesta noite, Belém responde.
@@ -10431,12 +10436,12 @@ function openFullscreen({ key, title, tomText, cifraHtml, onDec, onInc, navId, n
 
 // Abre um texto falado (sem cifra/transposição) em tela cheia — mesma navegação ◀▶/swipe
 // da Cantata, mas sem os controles de transpor tom (escondidos via CSS .fs-fala).
-function openFalaFullscreen({ navId, title, texto, navKeys, navRegistry, navLabel }){
+function openFalaFullscreen({ navId, title, texto, quem, navKeys, navRegistry, navLabel }){
   fsOpenKey = null;
   fsHandlers = null;
   fsOverlay.classList.add('fs-fala');
   fsTitleEl.textContent = title;
-  fsSubEl.textContent = '';
+  fsSubEl.textContent = quem ? `Fala: ${quem}` : '';
   fsOverlay.classList.add('active');
   document.body.style.overflow = 'hidden';
   fsCifraEl.innerHTML = `<div class="fala-text fs-fala-text">${escapeHtml(texto||'')}</div>`;
@@ -11088,7 +11093,7 @@ function createSongCard({ num, title, voz, youtube, openByDefault, nota, registr
 // Constrói um card de texto falado (fala), pra intercalar com os cards de música na
 // Cantata de Natal — mesmo visual/comportamento de abrir-fechar e setas ▲▼ de um
 // createSongCard, mas sem tom/transposição/edição de acorde: só o texto puro.
-function createFalaCard({ id, title, texto, registry, reorder, navKeys, navLabel } = {}){
+function createFalaCard({ id, title, texto, quem, registry, reorder, navKeys, navLabel } = {}){
   const card = document.createElement('div');
   card.className = 'card';
 
@@ -11099,7 +11104,7 @@ function createFalaCard({ id, title, texto, registry, reorder, navKeys, navLabel
       <button class="reorder-btn reorder-up" title="Mover pra cima na sequência" ${reorder.disableUp ? 'disabled' : ''}>▲</button>
       <button class="reorder-btn reorder-down" title="Mover pra baixo na sequência" ${reorder.disableDown ? 'disabled' : ''}>▼</button>
     </span>` : ''}
-    <span class="title">🗣️ ${title}</span>
+    <span class="title">🗣️ ${title}${quem ? ` <span class="fala-quem">— ${escapeHtml(quem)}</span>` : ''}</span>
     <span class="chevron">›</span>
   `;
   head.addEventListener('click', ()=>{
@@ -11123,7 +11128,7 @@ function createFalaCard({ id, title, texto, registry, reorder, navKeys, navLabel
 
   bodyPad.innerHTML = `
     <div class="transpose">
-      <span>Texto falado</span>
+      <span>Texto falado${quem ? ` · ${escapeHtml(quem)}` : ''}</span>
       <button class="tr-fs" title="Ver em tela cheia">⛶ Tela cheia</button>
     </div>
     <div class="fala-text">${escapeHtml(texto||'')}</div>
@@ -11134,6 +11139,7 @@ function createFalaCard({ id, title, texto, registry, reorder, navKeys, navLabel
       navId: id,
       title,
       texto,
+      quem,
       navKeys,
       navRegistry: registry,
       navLabel,
@@ -11268,7 +11274,7 @@ function renderCantata(){
     };
     if(m.tipo==='fala'){
       qtdFalas++;
-      listCantataEl.appendChild(createFalaCard({ id: m.id, title: m.titulo, texto: m.texto, registry: cantataCardRegistry, reorder, navKeys, navLabel: 'da Cantata de Natal' }));
+      listCantataEl.appendChild(createFalaCard({ id: m.id, title: m.titulo, texto: m.texto, quem: m.quem, registry: cantataCardRegistry, reorder, navKeys, navLabel: 'da Cantata de Natal' }));
     } else {
       qtdMusicas++;
       listCantataEl.appendChild(createSongCard({ title: m.titulo, voz: m.voz, youtube: youtubeFor(m.titulo, m.youtube), nota: m.nota, registry: cantataCardRegistry, reorder, navId: m.id, navKeys, navLabel: 'da Cantata de Natal' }));
